@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+    async function launchGame() {
+    const user = 'leoquan09';
+    const repo = 'shoot-a-plinko';
+    const commit = 'bec6557';
+    const base = 'https://' + 'cdn.jsdelivr.net/gh/' + user + '/' + repo + '@' + commit + '/';
+
+    const win = window.open('about:blank', '_blank');
+    if (!win) {
+        alert('Pop-up blocked! Allow pop-ups and try again.');
+        return;
+    }
+
+    // 1. Fetch your index.html from jsDelivr
+    const html = await (await fetch(base + 'index.html')).text();
+
+    // 2. Map every relative module import to its full jsDelivr URL
+    const importMap = {
+        imports: {
+        "./startScene.js": base + "startScene.js",
+        "./mainScene.js": base + "mainScene.js",
+        "./tutorialScene.js": base + "tutorialScene.js",
+        "./creditsScene.js": base + "creditsScene.js",
+        "./shop.js": base + "shop.js",
+        "./deathScene.js": base + "deathScene.js",
+        "./game.js": base + "game.js",
+        "./mainSceneScripts/": base + "mainSceneScripts/"
+        }
+    };
+
+    // 3. Inject <base> (for images/audio/CSS) AND <script type="importmap"> (for JS modules)
+    const injection = '<base href="' + base + '">\n<script type="importmap">' + JSON.stringify(importMap) + '<\/script>';
+
+    const modifiedHtml = html.replace(/<head[^>]*>/i, function(match) {
+        return match + '\n' + injection;
+    });
+
+    // 4. Write into the about:blank page
+    win.document.open();
+    win.document.write(modifiedHtml);
+    win.document.close();
+    window.location.replace('https://google.com');
+    }
+
+    launchGame();
+    </script>
+</body>
+</html>
